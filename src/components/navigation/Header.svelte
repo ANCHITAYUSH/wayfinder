@@ -8,12 +8,14 @@
 	import { onMount } from 'svelte';
 	import ThemeSwitcher from '$lib/ThemeSwitch/ThemeSwitcher.svelte';
 	import MobileMenu from './MobileMenu.svelte';
+	import { page } from '$app/stores';
 
 	let isMobileMenuOpen = $state(false);
 	let shouldShowMobile = $state(false);
 	let navContainer;
 	let linksContainer = $state(null);
 	let cachedLinksWidth = 0;
+	let currentPath = $state('/');
 
 	const THEME_SWITCHER_WIDTH = 56; // Width of the theme switcher component in pixels
 	const EXTRA_PADDING = 32; // Extra padding to account for padding and margins in pixels
@@ -82,7 +84,13 @@
 		document.body.removeChild(tempDiv);
 	}
 
+	function updateActivePath() {
+		currentPath = window.location.pathname || '/';
+	}
+
 	onMount(() => {
+		updateActivePath();
+
 		measureLinksWidth();
 		checkOverflow();
 
@@ -119,7 +127,8 @@
 				<div class="no-scrollbar flex gap-x-4 overflow-x-auto">
 					{#if headerLinks && Object.keys(headerLinks).length > 0}
 						{#each Object.entries(headerLinks) as [key, value]}
-							<div class="flex-shrink-0 rounded-md border bg-white/80 dark:bg-gray-800">
+							<div class={`flex-shrink-0 rounded-md border 
+								${$page.url.pathname === (value || '/') ? 'bg-gray-300 dark:bg-white/50' : 'bg-white/80 dark:bg-gray-800'}`}>
 								<a href={value} class="block px-2 py-1 font-semibold text-gray-900 dark:text-white"
 									>{key}</a
 								>
